@@ -93,7 +93,7 @@ export function StickerPage({
                 )}
                 {collected ? (
                   <img
-                    src={`/sticker-cache/${s.id}.png`}
+                    src={`/sticker-cache/${s.id}.png?v=4`}
                     alt={s.name}
                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     loading="lazy"
@@ -114,7 +114,7 @@ export function StickerPage({
           <div style={{ width: 80, height: 80, margin: '0 auto 8px', position: 'relative' }}>
             {limitedObtained && limitedReward ? (
               <img
-                src={`/sticker-cache/${limitedReward.id}.png`}
+                src={`/sticker-cache/${limitedReward.id}.png?v=4`}
                 alt={limitedReward.name}
                 style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 onClick={() => limitedReward && setSelected(limitedReward)}
@@ -162,7 +162,7 @@ export function StickerPage({
             <div style={{ width: 180, height: 180, margin: '8px auto 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {selectedCollected ? (
                 <img
-                  src={`/sticker-cache/${selected.id}.png`}
+                  src={`/sticker-cache/${selected.id}.png?v=4`}
                   alt={selected.name}
                   style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />

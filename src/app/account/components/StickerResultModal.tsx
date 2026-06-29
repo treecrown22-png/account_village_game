@@ -25,7 +25,7 @@ export function StickerResultModal({ result, onClose }: StickerResultModalProps)
           <div className="modal-title">🎁 스티커 뽑기!</div>
           <div style={{ width: 120, height: 120, margin: '0 auto' }}>
             <img
-              src={`/sticker-cache/${sticker.id}.png`}
+              src={`/sticker-cache/${sticker.id}.png?v=4`}
               alt={sticker.name}
               style={{ width: '100%', height: '100%', objectFit: 'contain' }}
             />

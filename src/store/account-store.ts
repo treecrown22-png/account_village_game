@@ -159,7 +159,7 @@ export const STICKERS = [
   { id: 'wichu2', name: '위츄 스타', icon: '⭐', rarity: 'common' },
   { id: 'wichu3', name: '위츄 윙크', icon: '😉', rarity: 'rare' },
   { id: 'wichu4', name: '위츄 브이', icon: '️', rarity: 'rare' },
-  { id: 'wichu5', name: '위 골드', icon: '👑', rarity: 'epic' },
+  { id: 'wichu5', name: '위츄 골드', icon: '👑', rarity: 'epic' },
   { id: 'wichu6', name: '위츄 레인보우', icon: '🌈', rarity: 'legendary' },
   { id: 'pika_gold', name: '골드 피카츄', icon: '🌟', rarity: 'legendary' },
   { id: 'pika_flying', name: '날아다니는 피카츄', icon: '🎈', rarity: 'legendary' },

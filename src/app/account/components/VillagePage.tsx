@@ -116,18 +116,22 @@ export function VillagePage({
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
 
-  // 지도 테마 (밤하늘 ↔ 양피지) — localStorage에 저장
-  const [mapTheme, setMapTheme] = useState<'night' | 'parchment'>(() => {
+  // 지도 테마: 밤하늘 / 양피지(기존 단순 아이콘) / RPG(일러스트) — localStorage 저장
+  type MapTheme = 'night' | 'parchment' | 'rpg';
+  const THEME_ORDER: MapTheme[] = ['night', 'parchment', 'rpg'];
+  const THEME_LABEL: Record<MapTheme, string> = { night: '🌙 밤하늘', parchment: '📜 양피지', rpg: '⚔️ RPG' };
+  const [mapTheme, setMapTheme] = useState<MapTheme>(() => {
     if (typeof window !== 'undefined') {
-      return (localStorage.getItem('villageMapTheme') as 'night' | 'parchment') || 'night';
+      return (localStorage.getItem('villageMapTheme') as MapTheme) || 'rpg';
     }
-    return 'night';
+    return 'rpg';
   });
   const toggleMapTheme = () => setMapTheme((t) => {
-    const next = t === 'night' ? 'parchment' : 'night';
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(t) + 1) % THEME_ORDER.length];
     if (typeof window !== 'undefined') localStorage.setItem('villageMapTheme', next);
     return next;
   });
+  const isRpg = mapTheme === 'rpg';
 
   // 레벨업 황금 이펙트: 직전 레벨과 비교해 오른 건물 표시
   const prevLevels = useRef<Record<string, number>>({});
@@ -272,17 +276,20 @@ export function VillagePage({
           onPointerUp={endDrag}
           onPointerLeave={endDrag}
         >
-          {/* 밤하늘 별 */}
-          <div className="village-sky" />
-          {/* 산맥 실루엣 + 강·호수 (늘어나는 SVG 장식) */}
-          <svg className="village-scenery" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0,40 L9,30 L16,37 L26,24 L36,36 L48,27 L60,35 L70,22 L80,34 L90,28 L100,38 L100,43 L0,43 Z" fill="var(--map-mtn1)" />
-            <path d="M0,41 L12,33 L22,39 L34,30 L46,38 L58,31 L70,39 L82,32 L94,39 L100,36 L100,44 L0,44 Z" fill="var(--map-mtn2)" />
-            {/* 호수 */}
-            <ellipse cx="19" cy="90" rx="15" ry="4.5" fill="var(--map-water-fill)" stroke="var(--map-water)" strokeWidth="0.4" />
-            {/* 강 */}
-            <path d="M19,90 Q33,82 27,73 Q22,65 40,60" fill="none" stroke="var(--map-water)" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          {/* RPG 테마: 고퀄 배경 일러스트 */}
+          {isRpg && (
+            <img className="village-bg" src="/building-cache/_bg.png?v=2" alt="" />
+          )}
+          {/* 밤하늘/양피지(단순 아이콘) 테마: 별 + CSS/SVG 장식 */}
+          {!isRpg && <div className="village-sky" />}
+          {!isRpg && (
+            <svg className="village-scenery" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M0,40 L9,30 L16,37 L26,24 L36,36 L48,27 L60,35 L70,22 L80,34 L90,28 L100,38 L100,43 L0,43 Z" fill="var(--map-mtn1)" />
+              <path d="M0,41 L12,33 L22,39 L34,30 L46,38 L58,31 L70,39 L82,32 L94,39 L100,36 L100,44 L0,44 Z" fill="var(--map-mtn2)" />
+              <ellipse cx="19" cy="90" rx="15" ry="4.5" fill="var(--map-water-fill)" stroke="var(--map-water)" strokeWidth="0.4" />
+              <path d="M19,90 Q33,82 27,73 Q22,65 40,60" fill="none" stroke="var(--map-water)" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          )}
           {/* 건물을 잇는 여정의 길 */}
           {buildings.length > 1 && (
             <svg className="village-scenery" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -292,13 +299,12 @@ export function VillagePage({
               />
             </svg>
           )}
-          <div className="village-ground" />
-          {/* 장식용 나무 (가장자리) */}
-          {[{ x: 5, y: 50, s: 1.4 }, { x: 95, y: 48, s: 1.2 }, { x: 4, y: 78, s: 1.7 }, { x: 96, y: 80, s: 1.5 }].map((t, i) => (
+          {!isRpg && <div className="village-ground" />}
+          {/* 장식용 나무·깃발 (단순 아이콘 테마만 — RPG는 배경 이미지에 포함) */}
+          {!isRpg && [{ x: 5, y: 50, s: 1.4 }, { x: 95, y: 48, s: 1.2 }, { x: 4, y: 78, s: 1.7 }, { x: 96, y: 80, s: 1.5 }].map((t, i) => (
             <span key={`tree-${i}`} style={{ position: 'absolute', left: `${t.x}%`, top: `${t.y}%`, transform: 'translate(-50%,-50%)', fontSize: `${t.s}em`, opacity: 0.45, zIndex: 1, pointerEvents: 'none', filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.5))' }}>🌲</span>
           ))}
-          {/* 산봉우리 깃발 */}
-          {[{ x: '27%', y: '24%', c: 'rgba(200,90,90,0.85)' }, { x: '70%', y: '20%', c: 'rgba(90,140,200,0.85)' }].map((f, i) => (
+          {!isRpg && [{ x: '27%', y: '24%', c: 'rgba(200,90,90,0.85)' }, { x: '70%', y: '20%', c: 'rgba(90,140,200,0.85)' }].map((f, i) => (
             <svg key={`flag-${i}`} viewBox="0 0 20 24" style={{ position: 'absolute', left: f.x, top: f.y, width: 13, height: 16, opacity: 0.7, zIndex: 1, pointerEvents: 'none' }}>
               <line x1="3" y1="2" x2="3" y2="22" stroke="rgba(201,169,97,0.85)" strokeWidth="1.3" />
               <path d="M3,2 L16,5 L3,9 Z" fill={f.c} />
@@ -313,10 +319,10 @@ export function VillagePage({
             <text x="50" y="26" textAnchor="middle" fontSize="17" fontWeight="bold" fill="#eed696">N</text>
           </svg>
           <div className="village-banner">✦ 나니아의 숲 ✦</div>
-          {/* 지도 테마 토글 (밤하늘 ↔ 양피지) */}
+          {/* 지도 테마 토글 (밤하늘 → 양피지 → RPG) */}
           <button
             onClick={toggleMapTheme}
-            title="지도 테마 전환"
+            title="지도 테마 전환 (밤하늘/양피지/RPG)"
             style={{
               position: 'absolute', top: 8, left: 8, zIndex: 11,
               fontSize: '0.7em', fontWeight: 700, padding: '5px 10px', borderRadius: 12,
@@ -324,7 +330,7 @@ export function VillagePage({
               background: 'rgba(0,0,0,0.45)', color: 'var(--primary-light)',
             }}
           >
-            {mapTheme === 'night' ? '🌙 밤하늘' : '📜 양피지'}
+            {THEME_LABEL[mapTheme]}
           </button>
           {/* 위치 이동 토글 */}
           {buildings.length > 1 && (
@@ -374,7 +380,19 @@ export function VillagePage({
               >
                 {underAttack && <div className="thief-alert">🚨</div>}
                 {justLeveled && <div className="level-up-burst">✨</div>}
-                <div className="b-icon">{evo.icon}</div>
+                <div className="b-icon">
+                  {isRpg ? (
+                    <img
+                      src={`/building-cache/${building.id}_L${building.level}.png?v=3`}
+                      alt={evo.name}
+                      draggable={false}
+                      onError={(e) => { const t = e.currentTarget; if (!t.dataset.fb) { t.dataset.fb = '1'; t.src = `/building-cache/${building.id}.png?v=3`; } }}
+                      style={{ width: 42 + (building.level - 1) * 9, height: 42 + (building.level - 1) * 9 }}
+                    />
+                  ) : (
+                    evo.icon
+                  )}
+                </div>
                 <div className="b-name">
                   {evo.name}
                   {building.level > 1 && (
