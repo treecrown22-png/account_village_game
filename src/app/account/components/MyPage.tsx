@@ -1,6 +1,8 @@
 'use client';
 
-import { MIND_CARE_MESSAGES, STICKERS, type NightEatRecord } from '@/store/account-store';
+import { useState } from 'react';
+import { MIND_CARE_MESSAGES, type NightEatRecord } from '@/store/account-store';
+import { NightCalendar } from './NightCalendar';
 
 interface MyPageProps {
   totalRecords: number;
@@ -8,7 +10,10 @@ interface MyPageProps {
   stickers: string[];
   expenses: Array<{ amount: number; category: string }>;
   nightEatRecords: NightEatRecord[];
+  nightCheckHistory: Record<string, boolean>;
   onOpenNightEatModal: () => void;
+  onToggleNightClear: (date: string) => void;
+  onResetAll: () => void;
 }
 
 const REASON_LABELS: Record<string, string> = {
@@ -35,8 +40,24 @@ export function MyPage({
   nightStreak,
   stickers,
   nightEatRecords,
+  nightCheckHistory,
   onOpenNightEatModal,
+  onToggleNightClear,
+  onResetAll,
 }: MyPageProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  // 야식 참기 = 달력에서 '안 먹음(🦁)'으로 표시된 날의 총합
+  const nightClearDays = Object.values(nightCheckHistory).filter(v => v === true).length;
+  // 연속 일수 = 오늘(또는 어제)부터 거꾸로 '안 먹음'이 이어진 일수
+  const nightStreakDays = (() => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const cur = new Date();
+    if (nightCheckHistory[key(cur)] !== true) cur.setDate(cur.getDate() - 1); // 오늘 미표시면 어제부터
+    let s = 0;
+    while (nightCheckHistory[key(cur)] === true) { s++; cur.setDate(cur.getDate() - 1); }
+    return s;
+  })();
   return (
     <>
       <div className="acct-card" style={{ textAlign: 'center' }}>
@@ -46,10 +67,16 @@ export function MyPage({
         </div>
         <div style={{ marginTop: 16, fontSize: '0.9em', color: 'var(--text-light)', lineHeight: 1.8 }}>
           <div>총 기록: {totalRecords}회</div>
-          <div>야식 참기: {nightStreak}일</div>
+          <div>야식 참기: {nightClearDays}일{nightStreakDays > 0 ? ` (연속 ${nightStreakDays}일)` : ''}</div>
           <div>스티커: {stickers.length}개</div>
         </div>
       </div>
+
+      <NightCalendar
+        nightEatRecords={nightEatRecords}
+        nightCheckHistory={nightCheckHistory}
+        onToggleNightClear={onToggleNightClear}
+      />
 
       <div className="acct-card">
         <div className="card-title">🧘 마음 돌보기</div>
@@ -106,6 +133,45 @@ export function MyPage({
               </div>
             </div>
           ))
+        )}
+      </div>
+
+      <div className="acct-card">
+        <div className="card-title">⚙️ 데이터 관리</div>
+        {!confirmReset ? (
+          <>
+            <div style={{ fontSize: '0.85em', color: 'var(--text-light)', marginBottom: 12, lineHeight: 1.6 }}>
+              마을·영수증·스티커·시민·야식 기록 등 <b>모든 데이터</b>를 처음 상태로 되돌립니다. 되돌릴 수 없어요.
+            </div>
+            <button
+              className="btn btn-secondary btn-full"
+              style={{ color: '#ff6b6b' }}
+              onClick={() => setConfirmReset(true)}
+            >
+              🗑️ 전체 초기화
+            </button>
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: '0.9em', color: '#ff8a8a', marginBottom: 12, textAlign: 'center', fontWeight: 700 }}>
+              정말 모든 기록을 삭제할까요?<br />이 작업은 되돌릴 수 없습니다.
+            </div>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setConfirmReset(false)}>
+                취소
+              </button>
+              <button
+                className="btn btn-primary"
+                style={{ flex: 1, background: 'var(--red)', borderColor: 'var(--red)' }}
+                onClick={() => {
+                  onResetAll();
+                  setConfirmReset(false);
+                }}
+              >
+                전체 삭제
+              </button>
+            </div>
+          </>
         )}
       </div>
     </>

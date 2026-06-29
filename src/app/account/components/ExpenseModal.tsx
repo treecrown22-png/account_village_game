@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { CATEGORIES, getCategory } from '@/store/account-store';
+import { CATEGORIES, CURRENCIES, getCategory } from '@/store/account-store';
 
 interface ExpenseModalProps {
   mode: 'add' | 'edit';
-  initialData?: { name: string; amount: string; category: string; memo: string };
-  onSave: (name: string, amount: string, category: string, memo: string) => void;
+  initialData?: { name: string; amount: string; category: string; memo: string; currency?: string };
+  onSave: (name: string, amount: string, category: string, memo: string, currency: string) => void;
   onClose: () => void;
 }
 
@@ -15,10 +15,11 @@ export function ExpenseModal({ mode, initialData, onSave, onClose }: ExpenseModa
   const [amount, setAmount] = useState(initialData?.amount || '');
   const [category, setCategory] = useState(initialData?.category || 'etc');
   const [memo, setMemo] = useState(initialData?.memo || '');
+  const [currency, setCurrency] = useState(initialData?.currency || 'KRW');
 
   const handleSubmit = () => {
     if (!name.trim() || !amount) return;
-    onSave(name.trim(), amount, category, memo);
+    onSave(name.trim(), amount, category, memo, currency);
   };
 
   return (
@@ -42,13 +43,26 @@ export function ExpenseModal({ mode, initialData, onSave, onClose }: ExpenseModa
         </div>
         <div className="form-group">
           <label className="form-label">금액</label>
-          <input
-            className="form-input"
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="금액을 입력하세요"
-          />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              className="form-input"
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="금액을 입력하세요"
+              style={{ flex: 1 }}
+            />
+            <select
+              className="form-select"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              style={{ width: 96, flexShrink: 0 }}
+            >
+              {Object.entries(CURRENCIES).map(([k, c]) => (
+                <option key={k} value={k}>{c.symbol} {c.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="form-group">
           <label className="form-label">카테고리</label>

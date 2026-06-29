@@ -1,27 +1,37 @@
 'use client';
 
-import { CATEGORIES, getCategory, formatMoney } from '@/store/account-store';
+import { useState } from 'react';
+import { CATEGORIES, CURRENCIES, getCategory, formatMoney, getReceiptTitle } from '@/store/account-store';
 import type { ReceiptData } from './types';
 
 interface ReceiptModalProps {
   data: ReceiptData;
-  onSave: () => void;
+  onSave: (currency: string) => void;
   onClose: () => void;
 }
 
 export function ReceiptModal({ data, onSave, onClose }: ReceiptModalProps) {
+  const [currency, setCurrency] = useState('KRW');
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" style={{ maxHeight: '80vh', overflowY: 'auto' }}>
         <button className="modal-close" onClick={onClose}>✕</button>
         <div className="modal-title">📷 영수증 인식 결과</div>
 
-        {data.store && (
-          <div style={{ textAlign: 'center', marginBottom: 12 }}>
-            <div style={{ fontSize: '1.2em', fontWeight: 700, color: 'var(--primary-light)' }}>{data.store}</div>
-            {data.date && <div style={{ fontSize: '0.85em', color: 'var(--text-light)' }}>{data.date}</div>}
-          </div>
-        )}
+        <div style={{ textAlign: 'center', marginBottom: 12 }}>
+          <div style={{ fontSize: '1.2em', fontWeight: 700, color: 'var(--primary-light)' }}>{getReceiptTitle(data)}</div>
+          {data.date && <div style={{ fontSize: '0.85em', color: 'var(--text-light)' }}>{data.date}</div>}
+        </div>
+
+        {/* 통화 선택 */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 12 }}>
+          <span style={{ fontSize: '0.85em', color: 'var(--text-light)' }}>통화</span>
+          <select className="form-select" value={currency} onChange={(e) => setCurrency(e.target.value)} style={{ width: 110 }}>
+            {Object.entries(CURRENCIES).map(([k, c]) => (
+              <option key={k} value={k}>{c.symbol} {c.label}</option>
+            ))}
+          </select>
+        </div>
 
         {data.items && data.items.length > 0 ? (
           <div style={{ marginBottom: 16 }}>
@@ -49,7 +59,7 @@ export function ReceiptModal({ data, onSave, onClose }: ReceiptModalProps) {
                     <div style={{ fontWeight: 600 }}>{item.name}</div>
                     <div style={{ fontSize: '0.75em', color: 'var(--text-light)' }}>{catInfo?.name || '기타'}</div>
                   </div>
-                  <span style={{ fontWeight: 700, color: 'var(--red)' }}>{formatMoney(item.amount)}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--red)' }}>{formatMoney(item.amount, currency)}</span>
                 </div>
               );
             })}
@@ -67,7 +77,7 @@ export function ReceiptModal({ data, onSave, onClose }: ReceiptModalProps) {
               >
                 <span style={{ fontWeight: 700 }}>합계</span>
                 <span style={{ fontWeight: 900, fontSize: '1.2em', color: 'var(--red)' }}>
-                  {formatMoney(data.total)}
+                  {formatMoney(data.total, currency)}
                 </span>
               </div>
             )}
@@ -83,7 +93,7 @@ export function ReceiptModal({ data, onSave, onClose }: ReceiptModalProps) {
             }}
           >
             <div style={{ fontSize: '0.9em', color: 'var(--text-light)', marginBottom: 4 }}>총 금액</div>
-            <div style={{ fontSize: '1.5em', fontWeight: 900, color: 'var(--red)' }}>{formatMoney(data.total)}</div>
+            <div style={{ fontSize: '1.5em', fontWeight: 900, color: 'var(--red)' }}>{formatMoney(data.total, currency)}</div>
           </div>
         ) : data.raw ? (
           <div
@@ -109,7 +119,7 @@ export function ReceiptModal({ data, onSave, onClose }: ReceiptModalProps) {
           <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>
             취소
           </button>
-          <button className="btn btn-primary" style={{ flex: 1 }} onClick={onSave}>
+          <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => onSave(currency)}>
             💾 저장하기
           </button>
         </div>

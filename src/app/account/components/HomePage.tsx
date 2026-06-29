@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { CATEGORIES, PRAISE_MESSAGES, formatMoney } from '@/store/account-store';
+import { CATEGORIES, PRAISE_MESSAGES, formatMoney, isIncomeExpense, useAccountStore } from '@/store/account-store';
 import { Expense } from '@/store/account-store';
 import { getNightMessage, calculateTodayStats } from './utils';
 
@@ -27,6 +27,7 @@ export function HomePage({
   const nightMsg = getNightMessage(nightStreak, PRAISE_MESSAGES);
   const { todayExpenses, todayTotal, todayByCategory } = calculateTodayStats(expenses);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const addCoins = useAccountStore((s) => s.addCoins);
 
   return (
     <>
@@ -36,12 +37,20 @@ export function HomePage({
           <button className="btn btn-primary" onClick={() => onOpenModal('add')}>
             ✏️ 직접 입력하기
           </button>
-          <button 
-            className="btn btn-secondary" 
-            onClick={() => fileInputRef.current?.click()} 
+          <button
+            className="btn btn-secondary"
+            onClick={() => fileInputRef.current?.click()}
             disabled={receiptLoading}
           >
             {receiptLoading ? '🔄 인식 중...' : '📷 영수증 스캔'}
+          </button>
+          {/* TODO: 테스트용 디버그 버튼 - 출시 전 제거 */}
+          <button
+            className="btn btn-secondary"
+            onClick={() => addCoins(1000000)}
+            title="테스트용: 코인 +100만"
+          >
+            🪙 코인 +100만 (디버그)
           </button>
           <input
             ref={fileInputRef}
@@ -95,7 +104,11 @@ export function HomePage({
                 <div className="expense-name">{e.name}</div>
                 <div className="expense-meta">{e.date} {e.time}</div>
               </div>
-              <div className="expense-amount minus">-{formatMoney(e.amount)}</div>
+              {isIncomeExpense(e) ? (
+                <div className="expense-amount plus">+{formatMoney(e.amount, e.currency)}</div>
+              ) : (
+                <div className="expense-amount minus">-{formatMoney(e.amount, e.currency)}</div>
+              )}
               <div style={{ display: 'flex', gap: 4, marginLeft: 8 }}>
                 <button 
                   onClick={() => onOpenEditModal(e)} 
